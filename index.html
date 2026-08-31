@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0c0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>СИГНАЛ 2000 — реестр запретов КТЖ</title>
+<link rel="manifest" href="data:application/json,{"name":"СИГНАЛ 2000","short_name":"Сигнал","start_url":".","display":"standalone","background_color":"#0c0f14","theme_color":"#0c0f14"}">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{--bg:#0c0f14;--surface:#141a22;--surface2:#1c2430;--border:#2a3444;--text:#e8eef6;--muted:#7a8ba0;--accent:#3b82f6;--accent-soft:rgba(59,130,246,.15);--pink:#ec4899;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(59,130,246,.12),transparent),radial-gradient(ellipse 60% 40% at 90% 100%,rgba(236,72,153,.08),transparent);pointer-events:none;z-index:0}
+.wrap{max-width:480px;margin:0 auto;padding:16px 14px 100px;position:relative;z-index:1}
+.header{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;animation:fadeUp .4s ease}
+.logo{width:48px;height:48px;border-radius:12px;overflow:hidden;flex-shrink:0;box-shadow:0 4px 12px rgba(59,130,246,.3);background:#fff}
+.logo img{width:100%;height:100%;object-fit:cover}
+.header-text h1{font-size:18px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.header-text .sub{font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-top:1px}
+.auth-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;font-size:13px;animation:fadeUp .45s ease}
+.auth-user{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.auth-user .email{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+.badge.super{background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff}
+.badge.admin{background:var(--accent);color:#fff}
+.badge.user{background:var(--surface2);color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;animation:fadeUp .5s ease}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:10px 14px;font-size:13px;font-weight:600;background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s ease;font-family:inherit}
+.tab:hover{border-color:var(--accent);color:var(--text)}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 14px rgba(59,130,246,.35)}
+.tab:active{transform:scale(.97)}
+.panel{display:none;animation:fadeUp .3s ease}
+.panel.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title span{color:var(--accent)}
+.field{margin-bottom:12px;position:relative}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#stationSearch{font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:380px){.grid2{grid-template-columns:1fr}}
+button{font-family:inherit;font-weight:600;font-size:14px;border:none;border-radius:10px;cursor:pointer;transition:all .2s ease;white-space:nowrap}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn{padding:12px 18px;color:#fff;background:var(--accent);box-shadow:0 4px 12px rgba(59,130,246,.3)}
+.btn:hover{filter:brightness(1.1)}
+.btn-block{width:100%}
+.btn-sm{padding:8px 12px;font-size:12px;border-radius:8px}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);box-shadow:none}
+.btn-danger{background:var(--red);box-shadow:0 4px 12px rgba(239,68,68,.25)}
+.btn-pink{background:linear-gradient(135deg,#ec4899,#db2777);box-shadow:0 4px 14px rgba(236,72,153,.3)}
+.btn-google{width:100%;padding:13px;background:#fff;color:#1f2937;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.toggle{display:flex;gap:8px}
+.toggle button{flex:1;padding:11px;background:var(--bg);color:var(--muted);border:1px solid var(--border);border-radius:10px}
+.toggle button.on-red{background:rgba(239,68,68,.15);color:#fca5a5;border-color:var(--red)}
+.toggle button.on-green{background:rgba(34,197,94,.15);color:#86efac;border-color:var(--green)}
+.signal{margin-top:14px;padding:16px;border-radius:12px;display:none;border:1px solid transparent;animation:scaleIn .3s ease}
+.signal.show{display:block}
+.signal.red{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35)}
+.signal.green{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.35)}
+.signal.amber{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
+.signal-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.dot{width:14px;height:14px;border-radius:50%;animation:pulse 2s infinite}
+.dot.red{background:var(--red);box-shadow:0 0 12px var(--red)}
+.dot.green{background:var(--green);box-shadow:0 0 12px var(--green)}
+.dot.amber{background:var(--amber);box-shadow:0 0 12px var(--amber)}
+.signal-title{font-size:16px;font-weight:800}
+.signal.red .signal-title{color:#fca5a5}
+.signal.green .signal-title{color:#86efac}
+.signal.amber .signal-title{color:#fcd34d}
+.signal-sub{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:12px}
+.order{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:8px;font-size:13px}
+.order.official{border-color:rgba(59,130,246,.4)}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;letter-spacing:.03em}
+.tag.ban{background:var(--red);color:#fff}
+.tag.warn{background:var(--amber);color:#1c1917}
+.tag.official{background:var(--accent);color:#fff}
+.tag.archived{background:#6b7280;color:#fff}
+.row{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}
+.row .k{color:var(--muted)}
+.row .v{font-family:'JetBrains Mono',monospace;font-weight:600;text-align:right}
+.comment{margin-top:6px;line-height:1.45}
+.issuer{color:var(--muted);font-size:12px;margin-top:4px;font-style:italic}
+.author-line{margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:12px;color:var(--accent)}
+.item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:8px;transition:border-color .2s}
+.item:hover{border-color:var(--accent)}
+.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.item-station{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px}
+.item-meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 16px;border:1px dashed var(--border);border-radius:var(--radius);background:rgba(255,255,255,.02)}
+.mini{padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.mini:last-child{border-bottom:none}
+.mini-head{font-weight:700;font-family:'JetBrains Mono',monospace}
+.mini-dates{color:var(--muted);font-size:12px;margin:2px 0}
+.lift-result{margin-top:12px;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;display:none}
+.lift-result.show{display:block;animation:scaleIn .25s ease}
+.lift-actions{display:flex;gap:8px;margin-top:12px}
+.lift-actions button{flex:1}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;backdrop-filter:blur(8px)}
+.overlay.show{display:flex;animation:fadeIn .2s ease}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;width:100%;max-width:340px;animation:scaleIn .25s ease}
+.modal h2{font-size:18px;font-weight:800;text-align:center;margin-bottom:16px}
+.login-tabs{display:flex;gap:6px;margin-bottom:14px}
+.login-tabs button{flex:1;padding:10px;background:var(--bg);color:var(--muted);border:1px solid var(--border);border-radius:8px;font-size:13px}
+.login-tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.login-err{color:#fca5a5;font-size:13px;text-align:center;min-height:18px;margin-top:8px}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;opacity:0;transition:all .3s ease;pointer-events:none;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90%}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.45}
+.suggest{position:absolute;left:0;right:0;top:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;max-height:160px;overflow-y:auto;z-index:20;display:none;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.suggest.show{display:block}
+.suggest div{padding:10px 14px;font-size:13px;font-family:'JetBrains Mono',monospace;cursor:pointer;border-bottom:1px solid var(--border)}
+.suggest div:last-child{border-bottom:none}
+.suggest div:hover,.suggest div.active{background:var(--accent-soft);color:var(--accent)}
+.history-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{padding:6px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;font-size:12px;font-family:'JetBrains Mono',monospace;cursor:pointer;color:var(--muted);transition:all .15s}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.admin-tile{padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;text-align:center;cursor:pointer;transition:all .2s}
+.admin-tile:hover{border-color:var(--accent);background:var(--accent-soft)}
+.admin-tile .ico{font-size:22px;margin-bottom:4px}
+.admin-tile .lbl{font-size:12px;font-weight:600;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.stat .n{font-size:20px;font-weight:800;color:var(--accent)}
+.stat .l{font-size:11px;color:var(--muted);margin-top:2px}
+.share-row{display:flex;gap:8px;margin-top:10px}
+.share-row button{flex:1}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo"><img id="ktzLogo" alt="КТЖ"></div>
+    <div class="header-text">
+      <div class="sub">Kazakhstan Temir Zholy</div>
+      <h1>СИГНАЛ 2000</h1>
+    </div>
+  </div>
+
+  <div class="auth-bar">
+    <div class="auth-user" id="authUserInfo"><span style="color:var(--muted)">Не авторизован</span></div>
+    <div id="authButtons"><button class="btn btn-sm" onclick="showLogin()">Войти</button></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="check" onclick="switchTab('check')">Проверка</button>
+    <button class="tab" data-tab="official" onclick="switchTab('official')">Приказы</button>
+    <button class="tab" data-tab="general" onclick="switchTab('general')">Общие</button>
+    <button class="tab" data-tab="registry" onclick="switchTab('registry')">Реестр</button>
+    <button class="tab" data-tab="archive" onclick="switchTab('archive')">Архив</button>
+    <button class="tab" data-tab="admin" id="tabAdmin" style="display:inline-block" onclick="switchTab('admin')">Админ</button>
+    <!-- ВРЕМЕННО: display:inline-block вместо none, для теста без логина -->
+    <div style="display:none">Убрать эту заглушку и вернуть style="display:none" на кнопке выше после теста!</div>
+  </div>
+
+  <!-- CHECK -->
+  <div class="panel active" id="panel-check">
+    <div class="card">
+      <div class="card-title"><span>●</span> Проверить запрет</div>
+      <div id="historyChips" class="history-chips" style="display:none"></div>
+      <div class="field">
+        <label>Станция</label>
+        <input type="text" id="stationSearch" placeholder="АЛМАТЫ-1" autocomplete="off">
+        <div class="suggest" id="stationSuggest"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Тип вагона</label><input type="text" id="filterWagon" placeholder="полувагон..."></div>
+        <div class="field"><label>Груз</label><input type="text" id="filterCargo" placeholder="уголь..."></div>
+        <div class="field"><label>Грузополучатель</label><input type="text" id="filterConsignee" placeholder="ТОО..."></div>
+        <div class="field"><label>Отправитель</label><input type="text" id="filterSender" placeholder="отправитель"></div>
+      </div>
+      <button class="btn btn-block" onclick="checkRestrictions()">Проверить</button>
+      <div class="signal" id="signalBox"></div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL -->
+  <div class="panel" id="panel-official">
+    <div class="card">
+      <div class="card-title"><span>●</span> Официальные приказы</div>
+      <div id="officialListInner"></div>
+    </div>
+  </div>
+
+  <!-- GENERAL -->
+  <div class="panel" id="panel-general">
+    <div class="card">
+      <div class="card-title"><span>●</span> Общие приказы</div>
+      <div id="generalListInner"></div>
+    </div>
+  </div>
+
+  <!-- REGISTRY -->
+  <div class="panel" id="panel-registry">
+    <div class="card" style="margin-bottom:10px;padding:12px">
+      <input type="text" id="registryFilter" placeholder="Фильтр: станция, приказ, автор..." oninput="renderRegistry()">
+    </div>
+    <div id="registryList"><div class="empty">Загрузка…</div></div>
+  </div>
+
+  <!-- ARCHIVE -->
+  <div class="panel" id="panel-archive">
+    <div class="card">
+      <div class="card-title"><span>●</span> Архив (просроченные / снятые)</div>
+      <div class="hint" style="margin-top:0;margin-bottom:12px">Просроченные запреты автоматически уходят сюда. Снятые тоже.</div>
+      <div id="archiveList"><div class="empty">Пусто</div></div>
+    </div>
+  </div>
+
+  <!-- ADMIN HUB -->
+  <div class="panel" id="panel-admin">
+    <div class="stats" id="adminStats"></div>
+    <div class="admin-grid">
+      <div class="admin-tile" onclick="showAdminSection('add')"><div class="ico">➕</div><div class="lbl">Добавить</div></div>
+      <div class="admin-tile" onclick="showAdminSection('lift')"><div class="ico">🔓</div><div class="lbl">Снять</div></div>
+      <div class="admin-tile" onclick="showAdminSection('admins')" id="tileAdmins" style="display:none"><div class="ico">👥</div><div class="lbl">Админы</div></div>
+      <div class="admin-tile" onclick="switchTab('archive')"><div class="ico">📦</div><div class="lbl">Архив</div></div>
+    </div>
+
+    <div id="adminSection-add" style="display:none">
+      <div class="card">
+        <div class="card-title"><span>●</span> Добавить запрет</div>
+        <div class="field"><label>Станция</label><input type="text" id="newStation" placeholder="Название станции"></div>
+        <div class="grid2">
+          <div class="field"><label>Тип вагона</label><input type="text" id="newWagon" placeholder="или пусто"></div>
+          <div class="field"><label>Груз</label><input type="text" id="newCargo" placeholder="или пусто"></div>
+          <div class="field"><label>Грузополучатель</label><input type="text" id="newConsignee" placeholder="или пусто"></div>
+          <div class="field"><label>Отправитель</label><input type="text" id="newSender" placeholder="или пусто"></div>
+        </div>
+        <div class="field"><label>Тип</label>
+          <div class="toggle">
+            <button id="typeBanBtn" class="on-red" onclick="setEntryType('ban')">Запрет</button>
+            <button id="typePermitBtn" onclick="setEntryType('permit')">Снятие</button>
+          </div>
+        </div>
+        <div class="field" id="scopeField"><label>Что запрещено</label>
+          <select id="banScope">
+            <option value="оформление">Запрет на оформление</option>
+            <option value="переадресация">Запрет на переадресовку</option>
+            <option value="оформление и переадресация">Оформление и переадресовка</option>
+            <option value="приём к перевозке">Приём к перевозке</option>
+            <option value="прочее">Прочее</option>
+          </select>
+        </div>
+        <div class="field"><label>Номер приказа</label><input type="text" id="orderNumber" placeholder="№ приказа"></div>
+        <div class="field"><label>Дата приказа</label><input type="text" id="orderDate" placeholder="дд.мм.гггг"></div>
+        <div class="field"><label>Действует до</label><input type="text" id="validTo" placeholder="дд.мм.гггг или до отмены"></div>
+        <div class="field"><label>Комментарий</label><textarea id="orderComment" rows="2" placeholder="Детали..."></textarea></div>
+        <button class="btn btn-pink btn-block" onclick="addEntry()">Добавить в реестр</button>
+      </div>
+    </div>
+
+    <div id="adminSection-lift" style="display:none">
+      <div class="card">
+        <div class="card-title"><span>●</span> Снять по номеру приказа</div>
+        <div class="field"><label>Номер приказа</label><input type="text" id="liftOrderNumber" placeholder="Например: 1677"></div>
+        <button class="btn btn-block" onclick="findOrderToLift()">Найти приказ</button>
+        <div class="lift-result" id="liftResult"></div>
+      </div>
+    </div>
+
+    <div id="adminSection-admins" style="display:none">
+      <div class="card">
+        <div class="card-title"><span>●</span> Управление админами</div>
+        <div class="field"><label>Email нового админа</label><input type="email" id="newAdminEmail" placeholder="admin@example.com"></div>
+        <button class="btn btn-block" style="margin-bottom:14px" onclick="addAdmin()">Назначить админом</button>
+        <div id="adminsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="loginOverlay">
+  <div class="modal">
+    <h2>Вход</h2>
+    <div class="login-tabs">
+      <button class="active" id="tabGoogle" onclick="switchLoginTab('google')">Google</button>
+      <button id="tabEmail" onclick="switchLoginTab('email')">Email</button>
+    </div>
+    <div id="googleLogin">
+      <button class="btn-google" onclick="loginGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Войти через Google
+      </button>
+    </div>
+    <div id="emailLogin" style="display:none">
+      <div class="field"><label>Email</label><input type="email" id="loginEmail"></div>
+      <div class="field"><label>Пароль</label><input type="password" id="loginPassword"></div>
+      <button class="btn btn-block" onclick="loginEmail()">Войти</button>
+    </div>
+    <div class="login-err" id="loginError"></div>
+    <button class="btn-ghost btn-block" style="margin-top:12px" onclick="hideLogin()">Отмена</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div id="dbgPanel" style="position:fixed;top:0;left:0;right:0;max-height:40vh;overflow-y:auto;background:#000;color:#0f0;font:11px monospace;padding:8px;z-index:99999;white-space:pre-wrap;border-bottom:2px solid #0f0"></div>
+<script>
+window.__dbg=function(msg){
+  var p=document.getElementById('dbgPanel');
+  var line=document.createElement('div');
+  line.textContent='['+new Date().toLocaleTimeString()+'] '+msg;
+  p.appendChild(line);
+  p.scrollTop=p.scrollHeight;
+};
+window.__dbg('Страница загружена, ждём скрипт...');
+window.addEventListener('error',function(e){
+  window.__dbg('❌ ОШИБКА: '+(e.message||'?')+' @ '+(e.filename||'?')+':'+(e.lineno||'?'));
+},true);
+window.addEventListener('unhandledrejection',function(e){
+  var r=e.reason;
+  window.__dbg('❌ ОШИБКА PROMISE: '+(r&&r.message?r.message:String(r)));
+});
+</script>
+<script type="module">
+window.__dbg('Модуль-скрипт начал выполняться');
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+import { getAuth, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js';
+import { getFirestore, initializeFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, query, orderBy, onSnapshot, serverTimestamp, addDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDtPw_nwWiLjP0LvM7Bxns2SRjBU8Gwzc0",
+  authDomain: "tlkkk-55cc0.firebaseapp.com",
+  projectId: "tlkkk-55cc0",
+  storageBucket: "tlkkk-55cc0.firebasestorage.app",
+  messagingSenderId: "489917244086",
+  appId: "1:489917244086:web:8939d91060cf536834fc17"
+};
+const SUPERADMIN_EMAIL = 'werix717@gmail.com';
+const HISTORY_KEY = 'signal2000_history';
+
+window.__dbg('Firebase импорты загружены успешно');
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app,{experimentalForceLongPolling:true,useFetchStreams:false});
+window.__dbg('Firebase инициализирован (app/auth/db созданы, force long-polling ON)');
+
+// Official logo from original
+document.getElementById('ktzLogo').src = "data:image/webp;base64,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";
+
+const OFFICIAL_ORDERS = [
+  {number:'87 (ЦЗД)',validFrom:'10.05.2023',validTo:'до отмены',status:'ban',stations:['ИЛЕЦК-1'],summary:'Запрет приёма к перевозке порожних собственных и арендованных вагонов со ст. Илецк-1 на все станции КЗХ в адрес любых грузополучателей (кроме крытых/полувагонов в адрес ООО «Руссоль»).',issuedBy:'ЦЗД'},
+  {number:'3142',validFrom:'01.01.2026',validTo:'31.12.2026',status:'ban',stations:['ДОСТЫК','АЛТЫНКОЛЬ'],summary:'Запрет приёма грузов и порожних вагонов между станциями Достык и Алтынколь в обе стороны.',issuedBy:'АО «НК «КТЖ»'},
+  {number:'3143 / 691',validFrom:'01.01.2026',validTo:'31.12.2026',status:'warning',stations:['КОСТАНАЙ','ДЕНИСОВКА','ЖЕТИКАРА','АКСУ-1','ИЛЕЦК-1','КУЙКЕН','ДОСТЫК','АЛТЫНКОЛЬ','АКСЕНГЕР','АЛМАТЫ-1','АЛМАТЫ-2','БАЙСЕРКЕ','БУРУНДАЙ','ЖЕТЫГЕН','ЖЕТЫСУ','ИЛИЙСКАЯ','КАЙРАТ','МЕДЕУ','ЧЕМОЛГАН','СМИРНОВО'],summary:'Порожние вагоны и фитинговые платформы с порожними контейнерами принимаются только по согласованию с ДС станции назначения.',issuedBy:'АО «НК «КТЖ»'},
+  {number:'3145',validFrom:'01.01.2026',validTo:'31.12.2026',status:'ban',stations:['ДОСТЫК','АЛТЫНКОЛЬ','АКТАУ-ПОРТ','КУРЫК-ПОРТ'],summary:'Запрет приёма грузов в крытых/полувагонах/зерновозах/цистернах чужой приписки на все станции КЗХ и на экспорт.',issuedBy:'АО «НК «КТЖ»'},
+  {number:'3147',validFrom:'01.01.2026',validTo:'31.12.2026',status:'ban',stations:['КЫЗЫЛЖАР','ШУБАРКОЛЬ'],summary:'Запрет приёма и переадресовки порожних полувагонов на ст. Кызылжар и Шубарколь.',issuedBy:'АО «НК «КТЖ»'},
+  {number:'285',validFrom:'01.03.2026',validTo:'31.12.2026',status:'ban',stations:['ТУРКСИБ','САРЫАГАШ','ОАЗИС','БОЛАШАК','ЛОКОТЬ','КУЛУНДА','ПЕТРОПАВЛОВСК','ЗАУРАЛЬЕ','КАРТАЛЫ','ОРСК-НОВЫЙ ГОРОД','ИЛЕЦК','СЕМИГЛАВЫЙ МАР','КИГАШ','АКТАУ-ПОРТ','КУРЫК-ПОРТ'],summary:'Запрет экспорта грузов в полувагонах/крытых вагонах определённых приписок.',issuedBy:'Комитет ж/д и водного транспорта МТ РК'},
+  {number:'1665',validFrom:'20.08.2026',validTo:'31.12.2026',status:'ban',stations:['МАКТААРАЛ','ЖЕТЫСАЙ'],summary:'Запрет приёма всех грузов (кроме строительства ж/д) на Мактаарал и Жетысай.',issuedBy:'АО «НК «КТЖ»'},
+  {number:'1677',validFrom:'22.08.2026',validTo:'31.08.2026',status:'ban',stations:['КЫЗЫЛЖАР'],summary:'Запрет оформления и переадресовки порожних полувагонов чужих ЖДА на ст. Кызылжар.',issuedBy:'АО «НК «КТЖ»'},
+  {number:'1681',validFrom:'22.08.2026',validTo:'31.12.2026',status:'ban',stations:['АК-БУЛАК','ЧАШКАН','ИЛЕЦК-1','ЦВИЛИНГА'],summary:'Запрет приёма и переадресовки порожних крытых вагонов и зерновозов.',issuedBy:'АО «НК «КТЖ»'},
+  {number:'1693',validFrom:'26.08.2026',validTo:'31.08.2026',status:'ban',stations:['СОРОКОВАЯ'],summary:'Запрет оформления и переадресовки собственных порожних вагонов на ст. Сороковая.',issuedBy:'АО «НК «КТЖ»'},
+  {number:'1700',validFrom:'28.08.2026',validTo:'02.09.2026',status:'ban',stations:['ЖЕТЫ-СУ'],summary:'Запрет оформления и переадресовки порожних вагонов на ст. Жеты-Су.',issuedBy:'АО «НК «КТЖ»'}
+];
+const GENERAL_ORDERS = [
+  {number:'218 (ГП)',validFrom:'01.10.2023',validTo:'до отмены',summary:'Усиленный режим работы с полувагонами на отопительный сезон.'},
+  {number:'3144',validFrom:'01.01.2026',validTo:'31.12.2026',summary:'Запрет приёма/переадресовки порожних контейнеров с НОДГП 7-9 на 1-6.'},
+  {number:'3146',validFrom:'01.01.2026',validTo:'31.12.2026',summary:'Запрет приёма порожних полувагонов с НОДГП 11-14 на 1-4,6.'},
+  {number:'3148',validFrom:'01.01.2026',validTo:'31.12.2026',summary:'Запрет приёма/переадресовки порожних крытых и зерновозов с НОДГП 1-6 на 10-14.'},
+  {number:'584 / 671',validFrom:'27.03.2026',validTo:'до отмены',summary:'Запрет ввоза кормов и фуражного зерна из РФ (кроме термообработанных).'},
+  {number:'726',validFrom:'17.04.2026',validTo:'12.10.2026',summary:'Запрет вывоза маточного поголовья КРС и МРС.'},
+  {number:'869',validFrom:'06.05.2026',validTo:'30.10.2026',summary:'Запрет вывоза бычков КРС.'},
+  {number:'891',validFrom:'21.05.2026',validTo:'21.11.2026',summary:'Запрет вывоза нефтепродуктов за пределы РК.'},
+  {number:'941',validFrom:'13.05.2026',validTo:'01.11.2026',summary:'Запрет вывоза лома и отходов металлов.'},
+  {number:'942',validFrom:'17.05.2026',validTo:'17.11.2026',summary:'Запрет вывоза стальных заготовок.'},
+  {number:'992',validFrom:'19.05.2026',validTo:'14.11.2026',summary:'Запрет вывоза СУГ, пропана и бутана.'}
+];
+
+const ALL_STATIONS = [...new Set(OFFICIAL_ORDERS.flatMap(o => o.stations))].sort();
+
+let currentUser=null,isAdmin=false,isSuperAdmin=false,entries=[],currentType='ban',foundLiftEntries=[];
+
+function normalizeDisplay(s){return(s||'').trim().toUpperCase().replace(/\s+/g,' ')}
+function normalizeKey(s){return(s||'').toUpperCase().replace(/[^A-ZА-ЯЁ0-9]/g,'')}
+function stationsMatch(a,b){const ka=normalizeKey(a),kb=normalizeKey(b);if(ka.length<3||kb.length<3)return ka===kb;return ka===kb||ka.includes(kb)||kb.includes(ka)}
+function textMatch(hay,needle){if(!needle||!needle.trim())return true;return normalizeKey(hay||'').includes(normalizeKey(needle))}
+function escapeHtml(str){const d=document.createElement('div');d.textContent=str||'';return d.innerHTML}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
+
+function parseDate(str){
+  if(!str||/отмен/i.test(str)) return null;
+  const m=str.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if(!m) return null;
+  return new Date(+m[3], +m[2]-1, +m[1]);
+}
+function isExpired(entry){
+  if(entry.type==='permit'||entry.archived) return true;
+  const d=parseDate(entry.validTo);
+  if(!d) return false;
+  const today=new Date(); today.setHours(0,0,0,0);
+  return d < today;
+}
+
+window.switchTab=(name)=>{
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));
+  if(name==='admin') showAdminSection('add');
+};
+window.showAdminSection=(sec)=>{
+  ['add','lift','admins'].forEach(s=>{
+    const el=document.getElementById('adminSection-'+s);
+    if(el) el.style.display = s===sec ? 'block' : 'none';
+  });
+};
+
+window.showLogin=()=>{document.getElementById('loginOverlay').classList.add('show');document.getElementById('loginError').textContent=''};
+window.hideLogin=()=>document.getElementById('loginOverlay').classList.remove('show');
+window.switchLoginTab=(tab)=>{
+  document.getElementById('tabGoogle').classList.toggle('active',tab==='google');
+  document.getElementById('tabEmail').classList.toggle('active',tab==='email');
+  document.getElementById('googleLogin').style.display=tab==='google'?'block':'none';
+  document.getElementById('emailLogin').style.display=tab==='email'?'block':'none';
+};
+window.loginGoogle=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider());hideLogin()}catch(e){document.getElementById('loginError').textContent=e.message||'Ошибка'}};
+window.loginEmail=async()=>{
+  const email=document.getElementById('loginEmail').value.trim();
+  const password=document.getElementById('loginPassword').value;
+  if(!email||!password){document.getElementById('loginError').textContent='Заполни поля';return}
+  try{await signInWithEmailAndPassword(auth,email,password);hideLogin()}
+  catch(e){document.getElementById('loginError').textContent=(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password')?'Неверный email или пароль':'Ошибка входа'}
+};
+window.logout=async()=>await signOut(auth);
+
+async function checkAdminStatus(user){
+  isAdmin=false;isSuperAdmin=false;
+  if(!user?.email)return;
+  const email=user.email.toLowerCase().trim();
+  if(email===SUPERADMIN_EMAIL.toLowerCase()){isSuperAdmin=true;isAdmin=true;return}
+  try{const snap=await getDoc(doc(db,'admins',email));isAdmin=snap.exists()}catch{isAdmin=false}
+}
+function updateAuthUI(){
+  const info=document.getElementById('authUserInfo');
+  const btns=document.getElementById('authButtons');
+  const tabAdmin=document.getElementById('tabAdmin');
+  const tileAdmins=document.getElementById('tileAdmins');
+  if(currentUser){
+    const roleClass=isSuperAdmin?'super':(isAdmin?'admin':'user');
+    const roleText=isSuperAdmin?'Супер-админ':(isAdmin?'Админ':'Пользователь');
+    info.innerHTML=`<span class="email">${escapeHtml(currentUser.email||'')}</span><span class="badge ${roleClass}">${roleText}</span>`;
+    btns.innerHTML=`<button class="btn-ghost btn-sm" onclick="logout()">Выйти</button>`;
+    tabAdmin.style.display=isAdmin?'inline-block':'none';
+    if(tileAdmins) tileAdmins.style.display=isSuperAdmin?'block':'none';
+    if(isSuperAdmin) loadAdmins();
+    updateStats();
+  } else {
+    info.innerHTML=`<span style="color:var(--muted)">Не авторизован</span>`;
+    btns.innerHTML=`<button class="btn btn-sm" onclick="showLogin()">Войти</button>`;
+    tabAdmin.style.display='none';
+  }
+}
+onAuthStateChanged(auth,async user=>{
+  window.__dbg('onAuthStateChanged: user='+(user?user.email:'null'));
+  currentUser=user;
+  await checkAdminStatus(user);
+  window.__dbg('isAdmin='+isAdmin+' isSuperAdmin='+isSuperAdmin);
+  updateAuthUI();
+  listenEntries();
+});
+
+function setEntryType(type){
+  currentType=type;
+  document.getElementById('typeBanBtn').className=type==='ban'?'on-red':'';
+  document.getElementById('typePermitBtn').className=type==='permit'?'on-green':'';
+  document.getElementById('scopeField').style.display=type==='ban'?'block':'none';
+}
+window.setEntryType=setEntryType;
+
+/* HISTORY */
+function getHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch{return[]}}
+function addHistory(station){
+  if(!station)return;
+  let h=getHistory().filter(s=>s!==station);
+  h.unshift(station);
+  h=h.slice(0,10);
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(h));
+  renderHistory();
+}
+function renderHistory(){
+  const h=getHistory();
+  const el=document.getElementById('historyChips');
+  if(!h.length){el.style.display='none';return}
+  el.style.display='flex';
+  el.innerHTML=h.map(s=>`<span class="chip" onclick="document.getElementById('stationSearch').value='${escapeHtml(s)}';checkRestrictions()">${escapeHtml(s)}</span>`).join('');
+}
+
+/* AUTOCOMPLETE */
+const stationInput=document.getElementById('stationSearch');
+const suggestBox=document.getElementById('stationSuggest');
+stationInput.addEventListener('input',()=>{
+  const q=normalizeKey(stationInput.value);
+  if(q.length<1){suggestBox.classList.remove('show');return}
+  const hits=ALL_STATIONS.filter(s=>normalizeKey(s).includes(q)).slice(0,8);
+  if(!hits.length){suggestBox.classList.remove('show');return}
+  suggestBox.innerHTML=hits.map(s=>`<div onclick="pickStation('${s}')">${s}</div>`).join('');
+  suggestBox.classList.add('show');
+});
+window.pickStation=(s)=>{stationInput.value=s;suggestBox.classList.remove('show');checkRestrictions()};
+document.addEventListener('click',e=>{if(!stationInput.contains(e.target)&&!suggestBox.contains(e.target))suggestBox.classList.remove('show')});
+
+/* ENTRIES + AUTO ARCHIVE */
+let entriesUnsub=null;
+function listenEntries(){
+  if(entriesUnsub){entriesUnsub();entriesUnsub=null}
+  entriesUnsub=onSnapshot(query(collection(db,'entries'),orderBy('createdAt','desc')),async snap=>{
+    entries=[];
+    snap.forEach(d=>entries.push({id:d.id,...d.data()}));
+    // Auto-archive expired
+    for(const e of entries){
+      if(e.type==='ban' && !e.archived && isExpired(e)){
+        try{await updateDoc(doc(db,'entries',e.id),{archived:true,archivedAt:serverTimestamp(),archiveReason:'expired'})}catch{}
+      }
+    }
+    renderRegistry();
+    renderArchive();
+    updateStats();
+  },(err)=>{
+    console.error('entries onSnapshot error',err);
+    document.getElementById('registryList').innerHTML='<div class="empty">Ошибка загрузки</div>';
+    entriesUnsub=null;
+    // Повторная попытка, когда авторизация стабилизируется
+    setTimeout(()=>{if(!entriesUnsub)listenEntries()},1500);
+  });
+}
+
+function activeUserBans(filters={}){
+  const relevant=entries.filter(e=>{
+    if(e.archived||e.type==='permit')return false;
+    if(isExpired(e))return false;
+    if(filters.station&&!stationsMatch(e.station,filters.station))return false;
+    if(filters.wagon&&e.wagon&&!textMatch(e.wagon,filters.wagon))return false;
+    if(filters.cargo&&e.cargo&&!textMatch(e.cargo,filters.cargo))return false;
+    if(filters.consignee&&e.consignee&&!textMatch(e.consignee,filters.consignee))return false;
+    if(filters.sender&&e.sender&&!textMatch(e.sender,filters.sender))return false;
+    return true;
+  }).sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
+  const active=[];const lifted=new Set();
+  [...relevant].reverse().forEach(e=>{
+    const key=normalizeKey([e.station,e.wagon,e.cargo,e.consignee,e.sender].join('|'));
+    if(e.type==='permit')lifted.add(key);
+    else if(e.type==='ban'&&!lifted.has(key))active.push(e);
+  });
+  // Also apply lift permits that came after
+  const allSorted=[...entries].sort((a,b)=>(a.createdAt?.toMillis?.()||0)-(b.createdAt?.toMillis?.()||0));
+  const result=[];const lifted2=new Set();
+  [...allSorted].reverse().forEach(e=>{
+    if(e.archived)return;
+    const key=normalizeKey([e.station,e.wagon,e.cargo,e.consignee,e.sender].join('|'));
+    if(e.type==='permit')lifted2.add(key);
+    else if(e.type==='ban'&&!lifted2.has(key)&&!isExpired(e)){
+      if(filters.station&&!stationsMatch(e.station,filters.station))return;
+      if(filters.wagon&&e.wagon&&!textMatch(e.wagon,filters.wagon))return;
+      if(filters.cargo&&e.cargo&&!textMatch(e.cargo,filters.cargo))return;
+      if(filters.consignee&&e.consignee&&!textMatch(e.consignee,filters.consignee))return;
+      if(filters.sender&&e.sender&&!textMatch(e.sender,filters.sender))return;
+      result.push(e);
+    }
+  });
+  return result;
+}
+
+window.checkRestrictions=()=>{
+  const station=normalizeDisplay(document.getElementById('stationSearch').value);
+  const wagon=document.getElementById('filterWagon').value.trim();
+  const cargo=document.getElementById('filterCargo').value.trim();
+  const consignee=document.getElementById('filterConsignee').value.trim();
+  const sender=document.getElementById('filterSender').value.trim();
+  const box=document.getElementById('signalBox');
+  if(!station&&!wagon&&!cargo&&!consignee&&!sender){box.className='signal';showToast('Укажи хотя бы один критерий');return}
+  if(station) addHistory(station);
+  const filters={station,wagon,cargo,consignee,sender};
+  const userBans=activeUserBans(filters);
+  const official=station?OFFICIAL_ORDERS.filter(o=>o.stations.some(st=>stationsMatch(st,station))):[];
+  const oBans=official.filter(o=>o.status==='ban');
+  const oWarns=official.filter(o=>o.status==='warning');
+  let level='green';
+  if(oBans.length||userBans.length)level='red';
+  else if(oWarns.length)level='amber';
+
+  const oCard=o=>`<div class="order official"><span class="tag official">${o.status==='ban'?'Офиц. запрет':'Согласование'}</span>
+    <div class="row"><span class="k">Приказ</span><span class="v">№ ${escapeHtml(o.number)}</span></div>
+    <div class="row"><span class="k">Срок</span><span class="v">${escapeHtml(o.validFrom)} — ${escapeHtml(o.validTo)}</span></div>
+    <div class="comment">${escapeHtml(o.summary)}</div><div class="issuer">${escapeHtml(o.issuedBy)}</div></div>`;
+  const uCard=b=>`<div class="order">
+    <div class="row"><span class="k">Ограничение</span><span class="v">${escapeHtml(b.scope||'—')}</span></div>
+    ${b.wagon?`<div class="row"><span class="k">Вагон</span><span class="v">${escapeHtml(b.wagon)}</span></div>`:''}
+    ${b.cargo?`<div class="row"><span class="k">Груз</span><span class="v">${escapeHtml(b.cargo)}</span></div>`:''}
+    ${b.consignee?`<div class="row"><span class="k">Получатель</span><span class="v">${escapeHtml(b.consignee)}</span></div>`:''}
+    <div class="row"><span class="k">Приказ</span><span class="v">№ ${escapeHtml(b.orderNumber||'—')}</span></div>
+    <div class="row"><span class="k">Дата</span><span class="v">${escapeHtml(b.orderDate||'—')}</span></div>
+    ${b.validTo?`<div class="row"><span class="k">До</span><span class="v">${escapeHtml(b.validTo)}</span></div>`:''}
+    ${b.comment?`<div class="comment">${escapeHtml(b.comment)}</div>`:''}
+    <div class="author-line">Добавил: ${escapeHtml(b.author||'—')}</div></div>`;
+
+  const label=[station,wagon,cargo,consignee,sender].filter(Boolean).join(' · ')||'—';
+  let shareText=`СИГНАЛ 2000 | ${label}\n`;
+  if(level==='green'){
+    box.className='signal show green';
+    box.innerHTML=`<div class="signal-head"><div class="dot green"></div><div class="signal-title">Ограничений нет</div></div><div class="signal-sub">${escapeHtml(label)}</div>
+      <div class="share-row"><button class="btn-ghost btn-sm" onclick="shareResult('Ограничений нет: ${escapeHtml(label)}')">Поделиться</button></div>`;
+    shareText+='✅ Ограничений нет';
+  } else if(level==='amber'){
+    box.className='signal show amber';
+    box.innerHTML=`<div class="signal-head"><div class="dot amber"></div><div class="signal-title">Нужно согласование</div></div><div class="signal-sub">${escapeHtml(label)}</div>${oWarns.map(oCard).join('')}
+      <div class="share-row"><button class="btn-ghost btn-sm" onclick="shareResult(this.dataset.t)" data-t="${escapeHtml('Нужно согласование: '+label)}">Поделиться</button></div>`;
+  } else {
+    box.className='signal show red';
+    const txt='Есть запрет: '+label;
+    box.innerHTML=`<div class="signal-head"><div class="dot red"></div><div class="signal-title">Есть запрет</div></div><div class="signal-sub">${escapeHtml(label)}</div>${oBans.map(oCard).join('')}${userBans.map(uCard).join('')}${oWarns.map(oCard).join('')}
+      <div class="share-row"><button class="btn-ghost btn-sm" onclick="shareResult('${escapeHtml(txt)}')">Поделиться</button></div>`;
+  }
+};
+window.shareResult=async(text)=>{
+  try{
+    if(navigator.share) await navigator.share({title:'СИГНАЛ 2000',text});
+    else{await navigator.clipboard.writeText(text);showToast('Скопировано')}
+  }catch{try{await navigator.clipboard.writeText(text);showToast('Скопировано')}catch{showToast('Не удалось')}}
+};
+
+window.addEntry=async()=>{
+  window.__dbg('Клик по "Добавить в реестр". [ВРЕМЕННО: проверка isAdmin отключена для теста] isAdmin='+isAdmin+' currentUser='+(currentUser?currentUser.email:'null'));
+  const station=normalizeDisplay(document.getElementById('newStation').value);
+  const orderNumber=document.getElementById('orderNumber').value.trim();
+  window.__dbg('station="'+station+'" orderNumber="'+orderNumber+'" type='+currentType);
+  if(!station){showToast('Укажи станцию');window.__dbg('⛔ Остановлено: пустая станция');return}
+  if(currentType==='ban'&&!orderNumber){showToast('Укажи номер приказа');window.__dbg('⛔ Остановлено: пустой номер приказа');return}
+  window.__dbg('Пробуем записать в Firestore...');
+  try{
+    await addDoc(collection(db,'entries'),{
+      station,wagon:document.getElementById('newWagon').value.trim(),cargo:document.getElementById('newCargo').value.trim(),
+      consignee:document.getElementById('newConsignee').value.trim(),sender:document.getElementById('newSender').value.trim(),
+      type:currentType,scope:currentType==='ban'?document.getElementById('banScope').value:'снятие ограничения',
+      orderNumber,orderDate:document.getElementById('orderDate').value.trim(),validTo:document.getElementById('validTo').value.trim(),
+      comment:document.getElementById('orderComment').value.trim(),
+      author:currentUser.email||'не указан',createdAt:serverTimestamp(),archived:false
+    });
+    ['newStation','newWagon','newCargo','newConsignee','newSender','orderNumber','orderDate','validTo','orderComment'].forEach(id=>document.getElementById(id).value='');
+    window.__dbg('✅ Запись успешно сохранена в Firestore!');
+    showToast(currentType==='ban'?'Запрет добавлен':'Снятие добавлено');
+    switchTab('registry');
+  }catch(e){
+    window.__dbg('❌ ОШИБКА ЗАПИСИ: '+(e.code||'')+' '+(e.message||e));
+    showToast('Ошибка: '+(e.message||''));
+  }
+};
+
+window.findOrderToLift=()=>{
+  const num=document.getElementById('liftOrderNumber').value.trim();
+  const box=document.getElementById('liftResult');
+  if(!num){showToast('Введи номер приказа');return}
+  const active=activeUserBans({});
+  foundLiftEntries=active.filter(e=>normalizeKey(e.orderNumber||'').includes(normalizeKey(num))||(e.orderNumber||'').includes(num));
+  if(!foundLiftEntries.length){
+    box.className='lift-result show';
+    box.innerHTML=`<div class="empty" style="padding:16px">Активных запретов с № «${escapeHtml(num)}» не найдено</div>`;
+    return;
+  }
+  box.className='lift-result show';
+  box.innerHTML=foundLiftEntries.map((e,i)=>`
+    <div class="order" style="margin-bottom:10px">
+      <div class="row"><span class="k">Станция</span><span class="v">${escapeHtml(e.station)}</span></div>
+      <div class="row"><span class="k">Приказ</span><span class="v">№ ${escapeHtml(e.orderNumber||'—')}</span></div>
+      <div class="row"><span class="k">Дата</span><span class="v">${escapeHtml(e.orderDate||'—')}</span></div>
+      <div class="row"><span class="k">Ограничение</span><span class="v">${escapeHtml(e.scope||'—')}</span></div>
+      ${e.comment?`<div class="comment">${escapeHtml(e.comment)}</div>`:''}
+      <div class="author-line">Добавил: ${escapeHtml(e.author||'—')}</div>
+      <div class="lift-actions">
+        <button class="btn-ghost" onclick="document.getElementById('liftResult').className='lift-result'">Отмена</button>
+        <button class="btn btn-danger" onclick="confirmLift(${i})">Снять</button>
+      </div>
+    </div>`).join('');
+};
+window.confirmLift=async(idx)=>{
+  if(!isAdmin||!foundLiftEntries[idx])return;
+  const e=foundLiftEntries[idx];
+  try{
+    await addDoc(collection(db,'entries'),{
+      station:e.station,wagon:e.wagon||'',cargo:e.cargo||'',consignee:e.consignee||'',sender:e.sender||'',
+      type:'permit',scope:'снятие ограничения',orderNumber:e.orderNumber||'',orderDate:'',validTo:'',
+      comment:'Снято по номеру приказа',author:currentUser.email||'не указан',createdAt:serverTimestamp(),archived:true,archiveReason:'lifted'
+    });
+    // also mark original as archived
+    try{await updateDoc(doc(db,'entries',e.id),{archived:true,archivedAt:serverTimestamp(),archiveReason:'lifted'})}catch{}
+    showToast('Запрет снят');
+    document.getElementById('liftResult').className='lift-result';
+    document.getElementById('liftOrderNumber').value='';
+    switchTab('registry');
+  }catch{showToast('Ошибка снятия')}
+};
+
+window.renderRegistry=function(){
+  const container=document.getElementById('registryList');
+  const q=(document.getElementById('registryFilter')?.value||'').trim().toLowerCase();
+  let active=activeUserBans({});
+  if(q) active=active.filter(e=>[e.station,e.orderNumber,e.author,e.scope,e.cargo,e.wagon].join(' ').toLowerCase().includes(q));
+  if(!active.length){container.innerHTML='<div class="empty">Нет активных записей</div>';return}
+  container.innerHTML=active.map(e=>`
+    <div class="item">
+      <div class="item-top"><div class="item-station">${escapeHtml(e.station)}</div><span class="badge" style="background:var(--red);color:#fff">запрет</span></div>
+      <div class="item-meta">
+        ${e.wagon?'Вагон: '+escapeHtml(e.wagon)+' · ':''}${e.cargo?'Груз: '+escapeHtml(e.cargo)+' · ':''}
+        ${escapeHtml(e.scope||'')} · № ${escapeHtml(e.orderNumber||'—')}${e.orderDate?' от '+escapeHtml(e.orderDate):''}<br>
+        <span style="color:var(--accent)">Добавил: ${escapeHtml(e.author||'—')}</span>
+        ${e.validTo?`<br>До: ${escapeHtml(e.validTo)}`:''}
+      </div>
+    </div>`).join('');
+};
+
+function renderArchive(){
+  const container=document.getElementById('archiveList');
+  const archived=entries.filter(e=>e.archived||e.type==='permit'||isExpired(e));
+  if(!archived.length){container.innerHTML='<div class="empty">Архив пуст</div>';return}
+  container.innerHTML=archived.slice(0,50).map(e=>`
+    <div class="item" style="opacity:.85">
+      <div class="item-top">
+        <div class="item-station">${escapeHtml(e.station)}</div>
+        <span class="tag archived">${e.type==='permit'||e.archiveReason==='lifted'?'снят':'просрочен'}</span>
+      </div>
+      <div class="item-meta">
+        № ${escapeHtml(e.orderNumber||'—')} · ${escapeHtml(e.scope||'')}<br>
+        <span style="color:var(--accent)">Добавил: ${escapeHtml(e.author||'—')}</span>
+      </div>
+    </div>`).join('');
+}
+
+function updateStats(){
+  const el=document.getElementById('adminStats');
+  if(!el)return;
+  const active=activeUserBans({}).length;
+  const archived=entries.filter(e=>e.archived||e.type==='permit').length;
+  const total=entries.length;
+  el.innerHTML=`<div class="stat"><div class="n">${active}</div><div class="l">Активных</div></div>
+    <div class="stat"><div class="n">${archived}</div><div class="l">В архиве</div></div>
+    <div class="stat"><div class="n">${total}</div><div class="l">Всего</div></div>`;
+}
+
+async function loadAdmins(){
+  const el=document.getElementById('adminsList');
+  try{
+    const snap=await getDocs(collection(db,'admins'));
+    const list=[];snap.forEach(d=>list.push({email:d.id,...d.data()}));
+    if(!list.length){el.innerHTML='<div class="empty" style="padding:16px">Нет дополнительных админов</div>';return}
+    el.innerHTML=list.map(a=>`
+      <div class="item" style="margin-bottom:8px">
+        <div class="item-top">
+          <div style="font-family:JetBrains Mono,monospace;font-size:13px">${escapeHtml(a.email)}</div>
+          <button class="btn btn-danger btn-sm" onclick="removeAdmin('${escapeHtml(a.email)}')">Удалить</button>
+        </div>
+      </div>`).join('');
+  }catch{el.innerHTML='<div class="empty">Ошибка</div>'}
+}
+window.addAdmin=async()=>{
+  if(!isSuperAdmin){showToast('Только супер-админ');return}
+  const email=document.getElementById('newAdminEmail').value.trim().toLowerCase();
+  if(!email||!email.includes('@')){showToast('Введи email');return}
+  if(email===SUPERADMIN_EMAIL.toLowerCase()){showToast('Это супер-админ');return}
+  try{
+    await setDoc(doc(db,'admins',email),{email,addedBy:currentUser.email,addedAt:serverTimestamp()});
+    document.getElementById('newAdminEmail').value='';
+    showToast('Админ добавлен');loadAdmins();
+  }catch(e){showToast('Ошибка: '+(e.message||''))}
+};
+window.removeAdmin=async(email)=>{
+  if(!isSuperAdmin)return;
+  if(!confirm('Удалить админа '+email+'?'))return;
+  try{await deleteDoc(doc(db,'admins',email));showToast('Админ удалён');loadAdmins()}
+  catch(e){showToast('Ошибка')}
+};
+
+function renderOfficial(){
+  document.getElementById('officialListInner').innerHTML=OFFICIAL_ORDERS.map(o=>`
+    <div class="mini">
+      <div class="mini-head">№ ${escapeHtml(o.number)} <span class="tag ${o.status==='ban'?'ban':'warn'}">${o.status==='ban'?'запрет':'соглас.'}</span></div>
+      <div class="mini-dates">${escapeHtml(o.validFrom)} — ${escapeHtml(o.validTo)} · ${escapeHtml(o.stations.join(', '))}</div>
+      <div>${escapeHtml(o.summary)}</div><div class="issuer">${escapeHtml(o.issuedBy)}</div>
+    </div>`).join('');
+}
+function renderGeneral(){
+  document.getElementById('generalListInner').innerHTML=GENERAL_ORDERS.map(o=>`
+    <div class="mini">
+      <div class="mini-head">№ ${escapeHtml(o.number)}</div>
+      <div class="mini-dates">${escapeHtml(o.validFrom)} — ${escapeHtml(o.validTo)}</div>
+      <div>${escapeHtml(o.summary)}</div>
+    </div>`).join('');
+}
+
+setEntryType('ban');
+renderOfficial();
+renderGeneral();
+renderHistory();
+listenEntries();
+document.getElementById('stationSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){suggestBox.classList.remove('show');checkRestrictions()}});
+</script>
+</body>
+</html>
